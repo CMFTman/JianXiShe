@@ -134,6 +134,32 @@ main{padding:14px 0 6px}.top{margin-bottom:10px}.bar{min-height:48px}#stage{min-
 .shortcut button{background:#e5f3ed;color:#126e56;border-radius:8px;padding:7px 12px;font-size:13px}
 @media(max-width:600px){#plan{display:flex;gap:0}#plan svg,.daily .ring{display:none}#daily b{font-size:0}#daily:after{content:"今日安排";font-size:11px}.brand{gap:0}header>div{gap:3px!important}nav{gap:6px!important}nav button{font-size:12px}.planItem{gap:7px}.planItem small{font-size:11px}.planItem svg{display:none}.planItem em{font-size:11px}.planNo{width:23px;height:23px}.py #caption{font-size:18px}#revealPy{font-size:11px;padding:4px}}
 @media(max-width:365px){header .brand{display:none}}
+
+#stage{position:relative}
+#cursorBar{position:absolute;top:0;left:0;z-index:2;pointer-events:none;transition:transform 85ms ease-out;border-radius:5px}
+.smooth .tile.target:after{display:none}.smooth .now:not(.wrong){box-shadow:none;background:var(--tint);color:var(--accent)}
+.text .line{letter-spacing:0}.text .glyph{font-weight:500}.text .done{color:var(--accent)}
+#trendUnit,#palette{border:1px solid var(--line);border-radius:9px;padding:6px;background:white}
+#map button.key{cursor:pointer;opacity:1;text-shadow:none}#map button.key:is(:hover,[aria-pressed=true]){outline:2px solid var(--accent);z-index:1}
+#readKey,.pace{display:flex;justify-content:center;align-items:center;gap:8px 24px;flex-wrap:wrap;background:var(--tint);color:var(--ink);padding:12px;margin:14px 0 8px;border-radius:12px;font-variant-numeric:tabular-nums}
+.digits{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:12px 0}.digits div{display:grid;text-align:center;background:#f4f7f6;border-radius:10px;padding:8px 1px;font-size:13px}.digits small,.plot small{color:#536561;font-size:12px}.digits b{color:var(--accent);font-size:17px}
+.plot{margin:12px 0;color:var(--accent);font-variant-numeric:tabular-nums}.plot svg{width:100%;height:106px;display:block}
+#modal .plot svg{height:65px}.plot b{font-size:18px}
+#route,header,.top,#tip,.controls{transition:opacity .23s}
+.typingNow :is(header,.top,#route,.controls,#tip):not(:hover,:focus-within){opacity:.34}
+.focus #route{display:none}.focus #stage:not(.guide){min-height:26vh}
+body[data-theme="blue"]{--accent:#245ca6;--tint:#e2edff;background:#f0f4fb}
+body[data-theme="paper"]{--accent:#95481a;--tint:#ffebd5;background:#f6f2e9}
+body:is([data-theme=blue],[data-theme=paper]) :is(.tile.target:not(.mistake),#route .current,.tabs button.active,#challenge,.tile.right,.done,.hanNow){background:var(--tint);color:var(--accent);border-color:var(--accent)}
+body:is([data-theme=blue],[data-theme=paper]) :is(.logo,.track i,.primary,#board .key.lit,.toggle[aria-checked=true] i){background:var(--accent);color:white}
+body:is([data-theme=blue],[data-theme=paper]) #board .keyshell{background:var(--tint)}
+body:is([data-theme=blue],[data-theme=paper]) .tile.target:not(.mistake){box-shadow:0 3px 0 var(--accent)}
+body:is([data-theme=blue],[data-theme=paper]) #handLayer path[stroke="#04795f"]{stroke:var(--accent)}
+body:is([data-theme=blue],[data-theme=paper]) :is(#handLayer circle,#route .current span,.pulse){fill:var(--accent);background:var(--accent)}
+#sprints{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px auto}
+#sprints button{padding:9px 18px;border-radius:10px;background:var(--tint);color:var(--accent);font-weight:600}
+@media(max-width:780px){.digits{grid-template-columns:repeat(3,1fr)}#map{overflow-x:auto;padding-bottom:10px}#map .keyshell.full{min-width:750px;--u:32.6px;--gap:3px;--kh:30px;gap:10px;padding:10px}#map .key{font-size:10px}#map .block{--kh:34px}#readKey{font-size:12px;gap:4px 10px}.text .line{font-size:clamp(16px,4.1vw,22px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <header><div class="between">
 <button class="brand row" data-page="practice" aria-label="键习社首页"><svg class="logo" viewBox="0 0 40 40" fill="none"><rect x="1" y="1" width="38" height="38" rx="12" fill="#098669"/><path d="M6 14.5a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4Z" fill="white"/><path stroke="#098669" stroke-width="2.8" stroke-linecap="round" d="M11 16h.2m5.7 0h.2m5.7 0h.2m5.7 0h.2M11 20.5h.2m5.7 0h.2m5.7 0h.2m5.7 0h.2M15 25h10"/></svg>键习社</button>
@@ -150,9 +176,9 @@ main{padding:14px 0 6px}.top{margin-bottom:10px}.bar{min-height:48px}#stage{min-
 <div class="metric row" title="正确率"><i data-i="target"></i><span>正确率</span><b id="accuracy">100%</b></div></div>
 <div class="row tools"><div class="row progress"><div class="track"><i id="fill"></i></div><span id="count"></span></div><span class="divider"></span>
 <button id="revealPy" hidden>显示拼音</button><button id="challenge" hidden>独立测试</button><button class="icon" id="change" title="换一组素材" hidden><i data-i="change"></i></button><button class="icon" id="pause" title="暂停练习"><i data-i="pause"></i></button><button class="icon" id="restart" title="重新练习"><i data-i="restart"></i></button><button class="icon" id="focus" title="进入专注模式"><i data-i="focus"></i></button></div></div>
-<div id="stage"><div class="caption" id="caption" hidden></div><div id="line1" class="line"></div><div id="line2" class="line future"></div>
+<div id="stage"><i hidden id="cursorBar"></i><div class="caption" id="caption" hidden></div><div id="line1" class="line"></div><div id="line2" class="line future"></div>
 <input id="ime" hidden lang="zh-CN" spellcheck="false" autocomplete="off" autocorrect="off" aria-label="中文输入框" placeholder="切换到中文输入法，在这里输入上方文字"></div>
-<div id="hint" role="status"></div>
+<div id="race" hidden style="text-align:center;color:var(--accent);font-weight:600;margin:5px 0"></div><div id="hint" role="status"></div>
 <div id="overlay" class="overlay" hidden></div>
 </div>
 <div class="between boardbar"><div class="row finger" id="finger"></div><div class="row controls"><button class="toggle" id="handsToggle" role="switch" aria-checked="true">手型演示<i></i></button><label class="row select"><select aria-label="指法提示" id="assist"><option value="fade">渐隐提示</option><option value="always">始终提示</option><option value="off">关闭提示</option></select><i data-i="down"></i></label><span class="divider"></span><label class="row select"><i data-i="keyboard"></i><select id="layout" aria-label="键盘显示"><option value="main">主键区</option><option value="full">全键盘</option><option value="hide">隐藏键盘</option></select><i data-i="down"></i></label></div></div>
@@ -281,7 +307,7 @@ const order=[3,5,2,6,1,7,0,8];
 const alphabet='abcdefghijklmnopqrstuvwxyz', alphabetKeys=alphabet+',.;/';
 [
  ['基准键位','fjdksla;','先找到 F、J 的凸点。八根手指轻放在 A S D F 和 J K L ; 上，拇指悬在空格上。'],
- ['中排键位','asdfghjkl;','按 G 和 H 时只移动食指，击键后回到 F、J。'],
+ ['中排键位','asdfghjkl;','用左右食指分别敲 G 和 H，手掌自然跟随，击键后回到 F、J。'],
  ['上排键位','qwertyuiop','从基准键向上伸，熟悉上排后练习上排与中排的往返。'],
  ['下排键位','zxcvbnm,./','向下移动对应手指。B 用左手食指，N 用右手食指，打完就归位。'],
  ['分指练习',alphabetKeys,'从左右食指开始，每次只用指定的手指。每根手指都要练到上、中、下三排。'],
@@ -417,6 +443,10 @@ function buildGuide(c){
    add('实际应用',s,2,'应用')
   }
  }
+ if(c.mode==='learn'&&c.index!==4){
+  const extra=adapt(c.index<4?scopeFor(c):alphabetKeys);
+  if(extra.length)add('节奏巩固 · 自适应',extra,2)
+ }
  return out
 }
 function segment(){
@@ -440,7 +470,7 @@ function restoreGuide(c){
 function routeBar(){
  $('route').hidden=!letterMode();$('challenge').hidden=!letterMode();
  $('challenge').textContent=current.exam?'返回练习':'独立测试';
- $('assist').disabled=!!current.exam||isIME();$('layout').disabled=!!current.exam;$('handsToggle').disabled=!!current.exam||isIME();
+ $('assist').disabled=!!current.exam||sprint(current)||isIME();$('layout').disabled=!!current.exam;$('handsToggle').disabled=!!current.exam||isIME();
  if(!letterMode())return;
  $('route').innerHTML=courses.learn.map((c,i)=>{
  let active=c.id===current.id;
@@ -499,14 +529,14 @@ function showHands(tap=false){
   let dx=finger<0?0:tx-(finger-3),dy=finger<0?0:ty;
   const wide=Math.abs(dx)>1.7||Math.abs(dy)>1.35;
   const tilt=finger<0?0:(finger-1.5)*dy*.046;
-  let palmX=dx*(wide?.64:.40),palmY=dy*(dy>0?.46:wide?.49:.31);
+  let palmX=dx*(wide?.68:.44),palmY=dy*(dy>0?.46:wide?.49:.31);
   if(finger>=0&&Math.abs(dx)<.03&&Math.abs(dy)<.03){palmY=-.065;palmX=(finger-1.5)*.038}
   if(thumb){palmX=code==='Space'?.045:tx-.97;palmY=.13}
   const fresh=[palmX,palmY];
   let tips=[];
   for(let i=0;i<4;i++){
    const near=finger<0?0:Math.max(0,1-Math.abs(i-finger)*.27);
-   const follow=near*(wide?.13:.20);
+   const follow=near*(wide?.14:.24);
    let x=i-3+palmX+dx*follow+tilt*(i-1.5)*.22;
    let y=[.13,-.01,-.095,.055][i]+palmY+dy*follow+tilt*(i-1.5);
    if(finger===i){x=tx;y=ty}
@@ -573,10 +603,11 @@ function showHands(tap=false){
  if(snap){handPose=end;paint(end,0);return}
  const start=performance.now();
  function frame(now){
-  const t=Math.max(0,Math.min(1,(now-start)/145)),ease=t*t*(3-2*t);
+  const t=Math.max(0,Math.min(1,(now-start)/160)),ease=1-(1-t)**3;
   handPose=end.map((hand,side)=>hand.map((v,i)=>{
    const old=from[side][i],offset=v-old;
-   return old+ease*offset-(i%4===3?Math.min(.1,Math.abs(offset)*.14)*Math.sin(t*Math.PI):0)
+   const travel=i<2?ease:i>=18?1-(1-t)**2.2:1-(1-t)**(2.55+.22*Math.floor((i-2)/4));
+   return old+travel*offset-(i%4===3?Math.min(.1,Math.abs(offset)*.14)*Math.sin(t*Math.PI):0)
   }));
   paint(handPose,tap?Math.sin(Math.PI*Math.min(t*1.8,1)):0);
   if(t<1)handFrame=requestAnimationFrame(frame)
@@ -589,7 +620,7 @@ let cueTimer=0,revealed=false,cueIndex=-1,revealPy=false,metricsByPart=null;
 const isRecall=()=>current?.kind==='recall';
 const hiddenSpelling=()=>isRecall()&&!revealPy;
 function helpLevel(){
- if(!current||current.exam||isIME()||!db.pref.hint||hiddenSpelling())return 3;
+ if(!current||current.exam||sprint(current)||isIME()||!db.pref.hint||hiddenSpelling())return 3;
  if(!db.pref.fade||isNamed())return 0;
  if(guided())return segment()?.level||0;
  if(current.kind==='chunks'||current.kind==='sounds')return pos<current.introLength?1:2;
@@ -660,13 +691,116 @@ function dailyPlan(){
 }
 $('plan').onclick=dailyPlan;
 
+const commonWords='the of and to in a is that for it on with as was this be by at from or an are not but you we can have they he she all their one what time about when would there up out if so my no like some into just more do only now get know make see how been your will our over could than these then first other new two day go work use good after also many most any where come back way well her his its who them take want say people look year find give think much right down still here need very help little long home read write hand word next every world learn play again real life feel great place same'.split(' ');
+const reading=['清晨的第一班车驶出站台，沿河的树影慢慢地向后退去。','下班回家时，我在街角买了一袋橘子，还顺路取了快递。','午后的阳光越过窗台，落在那本刚刚翻开一半的书上。','在这座小城，沿着老街走到尽头，就能看到一条安静的小河。','新学期的第一堂课上，每个人都介绍了一件自己最喜欢的物品。','晚饭以后，我们绕着湖边散步，远处的灯一盏接一盏地亮了起来。','把桌面收拾干净，给花换点水，也给自己留出一点休息的时间。','小雨终于停了，街道上飘来刚出炉的面包香味。'];
+english('高频词连打','每轮随机抽取 24 个常用词，练习空格与节奏',['']);
+english('数字与金额','日期、时间、货币与百分比',['2026-08-15 09:30 12:45 18:00','USD 48.50 + USD 12.25 = USD 60.75','Order #3072: 4 items, 15% off.','A-104 B-205 C-306 1,024.50']);
+english('代码片段','真实语句中的大小写、括号、引号和缩进空格',[
+ 'const total = prices.reduce((a, b) => a + b, 0);','if (user.name) { console.log(user.name); }','for (let i = 0; i < 10; i++) { items[i] = i * 2; }','const tags = ["red", "blue"]; tags.push("green");','<button type="button">Save</button>']);
+course('en','一分钟英文测速','随机高频词 · 按首次击键开始计时','text',[''],'一分钟内尽量准确地输入。每 5 个正确字符计 1 词，按错需重按。');
+zh('词组到整句','常用词组、短句和标点','ime',['今天，天气，今天的天气很好。','出发，车站，我们准备出发去车站。','明天，会议，明天的会议改到下午。','打开，窗户，请帮我打开窗户。','请问，附近，请问附近有地铁站吗？']);
+zh('易混音节','区分平翘舌音、前后鼻韵母','py',['四是四十是十 si shi si shi shi shi','三山伞扇 san shan san shan','亲情心星 qin qing xin xing','分风门梦 fen feng men meng','真争针蒸 zhen zheng zhen zheng']);
+zh('中文跟打','连贯输入两句生活短文','ime',reading.map((s,i)=>s+reading[(i+1)%reading.length]));
+zh('一分钟中文测速','随机短文 · 以上屏字数计速','ime',reading);
+const sprint=c=>c?.id==='en10'||c?.id==='zh12';
 const modes={learn:['字母练习','book'],keys:['全键专项','keyboard'],en:['英文练习','en'],zh:['中文练习','zh']};
+
+// All timing data is aggregated locally. No raw input or timestamps persist.
+let elapsedOnStart=0,priorKey='',priorTime=0,runGaps=[],trace=[],quietTimer=0;
+function resetGap(){priorKey='';priorTime=0}
+const meanGap=m=>m?.samples?Math.round(m.ms/m.samples):null;
+const pct=m=>m?.n?Math.round(m.ok*1000/m.n)/10:null;
+function rememberStroke(t,ok){
+ const code=codeOf(t);
+ if(isIME()||!K[code]){resetGap();return}
+ const now=performance.now(),delay=now-priorTime;
+ const m=db.keyData[code]??={n:0,ok:0,ms:0,samples:0};
+ m.n++;if(ok)m.ok++;
+ if(ok&&priorKey&&priorKey!==code&&delay>=25&&delay<2500){
+  m.ms+=Math.round(delay);m.samples++;runGaps.push(delay)
+ }
+ priorTime=now;priorKey=ok?code:''
+}
+function paceNote(){
+ if(runGaps.length<5)return '';
+ let avg=runGaps.reduce((s,x)=>s+x,0)/runGaps.length,sd=Math.sqrt(runGaps.reduce((s,x)=>s+(x-avg)**2,0)/runGaps.length);
+ return '<p class="pace">平均换键 '+Math.round(avg)+' ms · 间隔波动 ±'+Math.round(sd)+' ms（标准差）</p>'
+}
+function adapt(pool){
+ const moves=Array.from(pool).filter(x=>x!==' ');
+ const weight=x=>{let m=db.keyData[codeOf(x)];return !m||m.n<5?1:1+Math.min(1,(1-m.ok/m.n)*4)+Math.min(1,Math.max(0,((m.samples>=3?meanGap(m):250)-250)/400))};
+ let weights=moves.map(weight);
+ if(!db.pref.smart||Math.max(...weights)<=1)return [];
+ const result=[];
+ for(let i=0;i<16;i++){
+  const w=weights.map((v,j)=>moves[j]===result.at(-1)?0:v);
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  result.push(moves[w.findIndex(v=>(r-=v)<0)]||moves[0])
+ }
+ return result
+}
+function graph(points,label){
+ if(points.length<2)return '<p class="desc">至少两条有效记录后显示趋势。</p>';
+ const lo=Math.min(...points),hi=Math.max(...points),y=v=>hi===lo?43:77-(v-lo)*67;
+ const path=points.map((v,i)=>[4+392*i/(points.length-1),y(v)]);
+ return '<div class="plot"><div class="between"><small>'+label+'</small><b>'+points.at(-1)+'</b></div><svg viewBox="0 0 400 88" preserveAspectRatio="none" role="img" aria-label="'+label+'，由早到晚 '+points.join('、')+'"><path fill="currentColor" opacity=".09" d="M4 87 L'+path.join(' L')+' L396 87Z"/><polyline points="'+path.join(' ')+'" vector-effect="non-scaling-stroke" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>'+path.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="2.3" fill="currentColor"><title>'+points[i]+'</title></circle>').join('')+'</svg><div class="between"><small>最低 '+lo+'</small><small>最高 '+hi+'</small></div></div>'
+}
+function insights(){
+ const map=$('map'),box=map.parentElement,units=[...new Set(db.history.filter(x=>x.sec>=1&&x.rate!=null&&!x.virtual).map(x=>x.unit))];
+ box.querySelector('h3').textContent='按键熟练度';
+ const caption=map.nextElementSibling;
+ caption.innerHTML='颜色越深，目标键正确率越高。浅灰为不足 5 次，白色为暂无数据，淡紫为仅认位。点击键帽查看详情。';
+ map.insertAdjacentHTML('afterend','<div id="readKey" aria-live="polite"></div>');
+ const info=$('readKey');
+ function select(code){
+  const m=db.keyData[code];let gap=meanGap(m);
+  info.innerHTML='<strong>'+esc(asName(code))+' · '+names[K[code].f]+'</strong><span>目标 '+(m?.n||0)+' 次</span><span>正确率 '+(m?pct(m)+'%':'—')+'</span><span>平均换键 '+(gap?gap+' ms':'—')+'</span>';
+  map.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===code))
+ }
+ const fingers=names.map(()=>({n:0,ok:0,ms:0,samples:0}));
+ map.querySelectorAll('.key').forEach(b=>{
+  const code=b.dataset.code,m=db.keyData[code],rate=pct(m);
+  b.disabled=false;b.tabIndex=code==="KeyF"?0:-1;b.onclick=()=>select(code);b.onkeydown=e=>{const i=all.indexOf(code),shift={ArrowLeft:-1,ArrowRight:1}[e.key];if(!shift)return;e.preventDefault();let next=map.querySelector('[data-code="'+all[(i+all.length+shift)%all.length]+'"]');if(next){b.tabIndex=-1;next.tabIndex=0;next.focus();next.click()}};
+  if(m){let f=fingers[K[code].f];for(const k in f)f[k]+=m[k]}
+  b.style.background=m?(m.n<5?'#dfe7e7':rate>=98?'#096752':rate>=90?'#67cba9':rate>=80?'#a9e5cf':'#e0f4ed'):db.seen[code]&&!db.hits[code]?'#e4ddfc':'white';
+  b.style.color=m?.n>=5&&rate>=98?'white':'#162d2a';
+  b.title=asName(code)+' · '+(m?m.n+' 次，正确率 '+rate+'%':'暂无数据')
+ });
+ select(all.filter(k=>db.keyData[k]).sort((a,b)=>db.keyData[b].n-db.keyData[a].n)[0]||'KeyF');
+ caption.insertAdjacentHTML('afterend','<h3 style="margin-top:22px">手指表现</h3><div class="digits">'+fingers.map((m,i)=>'<div><span>'+names[i]+'</span><b>'+(m.n?pct(m)+'%':'—')+'</b><small>'+(m.samples?meanGap(m)+' ms':'—')+'</small></div>').join('')+'</div><p class="desc">按标准指法归类，无法检测实际使用的手指。换键间隔仅统计连续正确、不同键的 25 至 2499 毫秒间隔。数据从新版开始累计，排除输入法上屏与屏幕认位。旧版记录仍计入覆盖数。</p>');
+ box.insertAdjacentHTML('beforebegin','<div class="panel bodybox"><div class="between"><h3>速度趋势</h3><select aria-label="速度单位" id="trendUnit">'+(units.length?units:['KPM']).map(u=>'<option>'+esc(u)+'</option>').join('')+'</select></div><div id="trend"></div></div>');
+ function update(){
+  const unit=$('trendUnit').value,rows=db.history.filter(x=>x.unit===unit&&x.sec>=1&&x.rate!=null&&!x.virtual).slice(0,20).reverse();
+  $('trend').innerHTML=graph(rows.map(x=>x.speed),'最近 '+rows.length+' 轮 · '+unit)+'<p class="desc">同单位的最近练习，包含不同难度的课程。计时不足一秒及含屏幕认位的轮次不参与比较。</p>'
+ }
+ $('trendUnit').onchange=update;update()
+}
+let previousRow='';
+function followCaret(){
+ let c=$('cursorBar'),stage=$('stage'),el=stage.querySelector('.target,.now');
+ if(!el||ended||paused||page!=='practice'||!db.pref.cursor){c.hidden=true;return}
+ const a=el.getBoundingClientRect(),b=stage.getBoundingClientRect(),tile=guided(),x=a.left-b.left,y=a.top-b.top;
+ const row=tile?segment()?.at:lines.find(l=>pos>=l[0]&&pos<l[1])?.[0];
+ c.style.transitionDuration=c.hidden||previousRow!==row||matchMedia('(prefers-reduced-motion: reduce)').matches?'0ms':'85ms';
+ previousRow=row;c.hidden=false;c.style.height=tile?'3px':a.height*.84+'px';c.style.width=tile?a.width*.88+'px':'2.5px';
+ c.style.background=bad?'#c03939':'var(--accent)';
+ c.style.transform='translate('+(x+(tile?a.width*.06:-1))+'px,'+(y+(tile?a.height+6:a.height*.08))+'px)'
+}
+function quiet(){
+ clearTimeout(quietTimer);
+ document.body.classList.toggle('typingNow',!!(lastTick&&db.pref.quiet&&!ended&&!paused&&page==='practice'));
+ quietTimer=setTimeout(()=>document.body.classList.remove('typingNow'),1800)
+}
+function theme(){
+ document.body.dataset.theme=db.pref.theme;
+ document.body.classList.toggle('smooth',db.pref.cursor)
+}
 const catalog=Object.values(courses).flat();
 const storage='jianxishe.local.v1';let db={pref:{goal:10,hint:true,layout:'main',sound:false},daily:{},scores:{},history:[],hits:{},seen:{},last:{keys:'keys0',en:'en0',zh:'zh3'},current:'keys0',rounds:0},saved=true;
 try{Object.assign(db,JSON.parse(localStorage.getItem(storage)||'{}'))}catch{saved=false}
-db.steps??={};
+db.steps??={};db.keyData??={};
 if(!db.last.learn){db.last.learn='learn0';db.current='learn0'}
-db.pref={fade:true,hands:true,lock:true,noBack:false,limit:0,...db.pref};
+db.pref={theme:"mint",quiet:true,cursor:true,smart:true,fade:true,hands:true,lock:true,noBack:false,limit:0,...db.pref};
 function save(){try{localStorage.setItem(storage,JSON.stringify(db));saved=true}catch{saved=false}}
 const lookup=id=>catalog.find(c=>c.id===id),shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const num=n=>String(n).padStart(2,'0'),date=d=>d.getFullYear()+'-'+num(d.getMonth()+1)+'-'+num(d.getDate()),today=()=>date(new Date()),minutes=s=>Math.floor((s||0)/60),fmt=s=>num(Math.floor(s/60))+':'+num(Math.floor(s%60));
@@ -674,6 +808,9 @@ const physical=c=>'@'+c,tokenChar=t=>t.startsWith('@')&&t.length>1?null:t,codeOf
 const shiftOf=t=>tokenChar(t)!==null&&K[codeOf(t)]?.upper===t;
 function makeSeq(c){
  if(progressive(c))return buildGuide(c);
+ if(c.id==='en7')return [...shuffle(commonWords).slice(0,24).join(' ')];
+ if(c.id==='en10')return [...Array.from({length:4},()=>shuffle(commonWords).join(' ')).join(' ')];
+ if(c.id==='zh12')return [...Array.from({length:7},()=>shuffle(reading).join('')).join('')];
  if(c.id==='keys16')return shuffle(c.data).map(physical);
  let data=c.data,n=db.scores[c.id]?.count||0;
  let index=((n+(offsets[c.id]||0))%data.length+data.length)%data.length;
@@ -700,16 +837,20 @@ function daily(){let s=db.daily[today()]||0;$('daily').innerHTML='今日安排 <
 function tick(){
  if(!lastTick||paused||ended)return;
  let now=performance.now(),diff=(now-lastTick)/1000;lastTick=now;
- if(now-lastInput>45000){pause();return}
- if(deadline)diff=Math.min(diff,Math.max(0,deadline-elapsed));elapsed+=diff;sessionSeconds+=diff;let d=today();db.daily[d]=(db.daily[d]||0)+diff;daily();if(deadline&&elapsed>=deadline)finish(true)
+ if(now-lastInput>45000&&!sprint(current)){pause();return}
+ if(deadline)diff=Math.min(diff,Math.max(0,deadline-elapsed));elapsed+=diff;sessionSeconds+=diff;let d=today();db.daily[d]=(db.daily[d]||0)+diff;daily();if(elapsed>=1+Math.floor(elapsedOnStart)+trace.length)trace.push(speed());if(deadline&&elapsed>=deadline)finish(true)
 }
 let lastStrokeWall=0;
-function markInput(){let wall=Date.now();if(wall-lastStrokeWall>180000){sessionSeconds=0;breakAt=300}lastStrokeWall=wall;let now=performance.now();lastInput=now;if(lastTick)tick();else lastTick=now}
+function markInput(){quiet();let wall=Date.now();if(wall-lastStrokeWall>180000){sessionSeconds=0;breakAt=300}lastStrokeWall=wall;let now=performance.now();lastInput=now;if(lastTick)tick();else lastTick=now}
 function accuracy(){return attempts?Math.floor(correct*1000/attempts)/10:100}
 function speed(){return elapsed>=1?Math.round(correct*60/elapsed/(unit()==='WPM'?5:1)):0}
 function metrics(){
  $('time').textContent=fmt(deadline?Math.max(0,Math.ceil(deadline-elapsed)):elapsed);$('time').classList.toggle('late',!!deadline&&deadline-elapsed<=10);$('timerType').textContent=deadline?'剩余':'用时';$('speed').textContent=speed();$('unit').textContent=unit();$('accuracy').textContent=accuracy()+'%';
- $('count').innerHTML='<b>'+pos+'</b> / '+seq.length;$('fill').style.width=100*pos/seq.length+'%';
+ $('count').innerHTML=sprint(current)?'<b>'+correct+'</b> 字符':'<b>'+pos+'</b> / '+seq.length;$('fill').style.width=100*(sprint(current)?elapsed/60:pos/seq.length)+'%';
+ if(sprint(current)){
+  const record=db.history.find(x=>x.id===current.id&&x.sec>=59);
+  $('race').textContent='60 秒 · '+(isIME()?'中文输入法，确认上屏后计数':'英文输入模式，按错重按')+(record?' · 上次 '+record.speed+' '+unit():'') 
+ }
  $('speed').parentElement.title=isIME()?'每分钟正确上屏的字符数，含标点':unit()==='WPM'?'每 5 个正确字符计 1 词':'每分钟正确完成的目标数，不含屏幕认位'
 }
 setInterval(()=>{if(lastTick&&!paused&&!ended){tick();metrics();if(++played%5===0)save()}},250);
@@ -727,12 +868,14 @@ function start(c,again=false){
  if(again&&guided()&&!current.exam)delete db.steps[current.id];
  if(!again){current=c;seq=makeSeq(c)}
  if(!seq.length)return;
+ resetGap();runGaps=[];trace=[];previousRow='';$('cursorBar').hidden=true;document.body.classList.remove('typingNow');
  metricsByPart={keys:{n:0,yes:0},words:{n:0,yes:0}};
  clearTimeout(cueTimer);cueIndex=-1;revealed=false;revealPy=false;
- $('revealPy').hidden=!isRecall();$('caption').classList.remove('wordChunk');
+ $('race').hidden=!sprint(c);$('revealPy').hidden=!isRecall();$('caption').classList.remove('wordChunk');
  if(lookup(c.id)&&!c.exam){db.last[c.mode]=c.id;db.current=c.id}
- pos=attempts=correct=elapsed=lastTick=lastInput=virtual=0;bad=paused=ended=composing=false;marks=[];deadline=guided()?db.pref.limit*60:0;
+ pos=attempts=correct=elapsed=lastTick=lastInput=virtual=0;bad=paused=ended=composing=false;marks=[];deadline=sprint(c)?60:guided()?db.pref.limit*60:0;
  if(!again&&guided()&&!c.exam&&!c.custom)restoreGuide(c);
+ elapsedOnStart=elapsed;
  routeBar();$('handsToggle').setAttribute('aria-checked',db.pref.hands);
  $('ime').value='';$('ime').hidden=!isIME();$('overlay').hidden=true;
  $('change').hidden=!lookup(c.id)||c.mode==='keys'||guided();$('title').textContent=c.title;$('tag').textContent=letterMode()?(c.exam?'测试':'第 '+num(c.index+1)+' 组'):c.custom?'自选':'第 '+num(c.index+1)+' 课';
@@ -798,10 +941,11 @@ function defaultHint(){
  $('hint').className='';$('hint').innerHTML='<span class="pulse"></span>'+msg;return
  }
  if(current.subject){$('hint').className='';$('hint').textContent=(current.kind==='sounds'?'切到英文输入法，音节间敲空格。':'注意相同的字母组合在单词中出现的位置。')+(helpLevel()===2?' 停顿后显示提示。':'');return}
- let msg=isIME()?(document.activeElement===$('ime')?'输入汉字或词组，选词后自动核对':'点击输入框，用中文输入法练习'):isNamed()&&tokenChar(seq[pos])===null?'按对应实体键，缺键或系统占用时可点击键帽认位':pos?(current.kind==='py'?'按全拼输入，音节间按空格':'保持节奏，眼睛看屏幕，击键后手指归位'):'按下'+(db.pref.hint&&layout!=='hide'?'高亮键':'第一个键')+'开始练习';
+ let msg=isIME()?(document.activeElement===$('ime')?'输入汉字或词组，选词后自动核对':'点击输入框，用中文输入法练习'):isNamed()&&tokenChar(seq[pos])===null?'按对应实体键，缺键或系统占用时可点击键帽认位':pos?(current.kind==='py'?'按全拼输入，音节间按空格':'保持节奏，眼睛看屏幕，击键后手指归位'):'按下'+(canCue()&&layout!=='hide'?'高亮键':'第一个键')+'开始练习';
  $('hint').className='';$('hint').innerHTML='<span class="pulse"></span>'+msg;
 }
-function render(){
+function render(){renderState();followCaret()}
+function renderState(){
  resetCue();
  if(isRecall()){recallView();highlight();metrics();if(!bad)defaultHint();return}
  if(guided()){guideView();highlight();metrics();if(!bad)defaultHint();return}
@@ -822,12 +966,12 @@ function focusInput(){
  if(page!=='practice'||paused||ended||$('modal').open)return;
  if(isIME())$('ime').focus({preventScroll:true});else if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
 }
-function pause(){
+function pause(){resetGap();document.body.classList.remove("typingNow");
  if(!lastTick||ended||paused)return;
  keepProgress();paused=true;lastTick=0;$('ime').blur();$('overlay').hidden=false;$('overlay').innerHTML='<h2>练习已暂停</h2><small>计时已停止，放松一下双手。</small><button class="primary" id="resume">继续练习</button>';
  $('resume').onclick=()=>{paused=false;$('overlay').hidden=true;lastTick=lastInput=performance.now();focusInput();render()};save()
 }
-function setFocus(y){document.body.classList.toggle('focus',y);showHands();$('focus').innerHTML=icon(y?'exit':'focus');$('focus').title=y?'退出专注模式':'进入专注模式'}
+function setFocus(y){requestAnimationFrame(followCaret);document.body.classList.toggle('focus',y);showHands();$('focus').innerHTML=icon(y?'exit':'focus');$('focus').title=y?'退出专注模式':'进入专注模式'}
 function tone(ok){
  if(!db.pref.sound)return;
  try{context??=new AudioContext();if(context.state==='suspended')context.resume();let o=context.createOscillator(),g=context.createGain(),t=context.currentTime;o.type='sine';o.frequency.value=ok?620:195;g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+(ok?.055:.16));o.connect(g).connect(context.destination);o.start();o.stop(t+.17)}catch{}
@@ -837,7 +981,7 @@ function accept(ok,got,click=false,silent=false){
  let t=seq[pos];if(!t||paused||ended)return false;
  if(ok&&!click&&!isIME()&&K[codeOf(t)]){let key=codeOf(t);tapHand=K[key].f<4||key==='AltLeft'?0:1;showHands(true)}
  markInput();if(ended)return false;if(!silent)tone(ok);
- if(!click){attempts++;let cat=subStat();if(cat){metricsByPart[cat].n++;if(ok)metricsByPart[cat].yes++}}else if(ok){virtual++;db.seen[codeOf(t)]=1}
+ if(!click){rememberStroke(t,ok);attempts++;let cat=subStat();if(cat){metricsByPart[cat].n++;if(ok)metricsByPart[cat].yes++}}else if(ok){virtual++;db.seen[codeOf(t)]=1}
  if(guided()){
  marks[pos]=ok?(click?'virtual':true):got;
  if(ok&&!click){correct++;let code=codeOf(t);db.hits[code]=(db.hits[code]||0)+1}
@@ -864,6 +1008,9 @@ function markPressed(code,ok){
 }
 function eventsAllowed(){return page==='practice'&&!$('modal').open&&!paused&&!ended}
 document.addEventListener('keydown',e=>{
+ if(page==='practice'&&!$('modal').open&&!e.repeat&&!isIME()&&!isNamed()&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+ if(e.code==='Escape'&&!ended){e.preventDefault();if(paused)$('resume')?.click();else if(lastTick)pause();else setFocus(false);return}
+ }
  if(!eventsAllowed())return;
  const c=e.code,t=seq[pos],target=codeOf(t),physicalMode=tokenChar(t)===null;
  if(isIME()){
@@ -873,7 +1020,7 @@ document.addEventListener('keydown',e=>{
  if(guided()&&!physicalMode&&c==='Backspace'){
  e.preventDefault();if(e.repeat)return;
  if(db.pref.noBack||current.exam){wrongHint('本轮已禁止回撤。');return}
- if(pos>0){if(marks[pos-1]===true){correct--;attempts--;let m=metricsByPart[segments.findLast(s=>s.at<pos)?.context?'words':'keys'];m.n=Math.max(0,m.n-1);m.yes=Math.max(0,m.yes-1)}pos--;marks.length=pos;bad=false;render();if(!pos){delete db.steps[current.id];save()}else keepProgress()}
+ resetGap();if(pos>0){if(marks[pos-1]===true){correct--;attempts--;let m=metricsByPart[segments.findLast(s=>s.at<pos)?.context?'words':'keys'];m.n=Math.max(0,m.n-1);m.yes=Math.max(0,m.yes-1)}pos--;marks.length=pos;bad=false;render();if(!pos){delete db.steps[current.id];save()}else keepProgress()}
  return
  }
  if(e.isComposing||e.key==='Process'||e.keyCode===229){wrongHint('请先切换到英文输入法，再继续练习。');return}
@@ -924,7 +1071,8 @@ function dialog(title,html,wide=false){
 $('modal').onclose=()=>{if(!$('modal').open)focusInput()};
 function finish(timeout=false){
  if(ended)return;
- ended=true;lastTick=0;$('ime').blur();render();$('pause').disabled=true;
+ ended=true;lastTick=0;quiet();if(elapsed>=1){if(trace.length&&elapsed%1<0.2)trace[trace.length-1]=speed();else trace.push(speed())}
+ const timed=sprint(current);if(timed)timeout=false;$('ime').blur();render();$('pause').disabled=true;
  const c=current,rate=accuracy(),score={id:c.id,exam:!!c.exam,day:today(),title:c.title,sec:Math.round(elapsed),rate:attempts?rate:null,speed:speed(),unit:unit(),virtual,correct};
  if(guided()&&!c.exam)delete db.steps[c.id];
  if(lookup(c.id)&&!c.exam&&!timeout){let rec=db.scores[c.id]??={count:0,best:0};rec.count++;if(!virtual)rec.best=Math.max(rec.best,rate)}
@@ -939,6 +1087,10 @@ function finish(timeout=false){
  if(c.kind==='chunks')note='可以换一组字母组合，或用常用短词继续练习。';
  if(c.kind==='sounds')note='下一步，试试把「'+c.data[c.lessonPart].at(-2)+'」放进句子里，看汉字打拼音。';
  if(virtual)note='含 '+virtual+' 次屏幕认位，仅统计实体输入成绩。';
+ if(timed){
+  const best=Math.max(0,...db.history.slice(1).filter(x=>x.id===c.id&&x.sec>=59).map(x=>x.speed));
+  note='一分钟内正确输入 '+correct+' 个字符，正确率 '+rate+'%。'+(best?' 近期最佳 '+best+' '+unit()+'。':'')
+ }
  let actions=btn(c.exam?'fresh':'repeat',c.exam?'换题再测':'再练一次')+(c.exam?btn('returnGuide','返回练习',true):c.custom&&c.mode==='keys'?btn('pickAgain','重新选键',true):next?btn('next',letterMode()?'下一组':'下一课',true):btn('choose','选择课程',true));
  if(c.kind==='chunks'||c.kind==='sounds')actions=btn('repeat','再练一次')+btn('fresh','换一组',true)+(c.kind==='sounds'?btn('next','看字拼写'):btn('toWords','常用短词'));
  if(c.id==='zh8'){
@@ -946,10 +1098,11 @@ function finish(timeout=false){
   actions=btn('repeat','再练一次')+btn('fresh','换一句')+btn('toSounds','下一组声韵',true)
  }
  if(isRecall())actions=btn('fresh','换一句')+btn('next','同句打汉字',true);
+ if(timed)actions=btn('fresh','换题再测',true)+btn('choose','课程库');
  if(sessionSeconds>=breakAt){note+=' 已连续练习约 '+minutes(sessionSeconds)+' 分钟，可以休息一会儿再继续。';breakAt=sessionSeconds+300}
  $('overlay').hidden=false;$('overlay').innerHTML='<h2>'+conclusion+'</h2><div class="row" style="justify-content:center;flex-wrap:wrap">'+actions+'</div>';
  $('hint').textContent=conclusion;
- dialog(conclusion,'<p>'+note+'</p><div class="summary" style="padding:10px 0;grid-template-columns:repeat(3,1fr)">'+stat('用时',fmt(elapsed))+stat('正确率',attempts?rate+'%':'—')+stat(unit(),attempts?speed():'—')+'</div>'+measurement()+'<div class="actions">'+actions+'</div>');
+ dialog(conclusion,'<p>'+note+'</p><div class="summary" style="padding:10px 0;grid-template-columns:repeat(3,1fr)">'+stat('用时',fmt(elapsed))+stat('正确率',attempts?rate+'%':'—')+stat(unit(),attempts?speed():'—')+'</div>'+measurement()+paceNote()+(trace.length>=3?graph(trace,(elapsedOnStart?'续练期间累计速度 · ':'本轮累计速度 · ')+unit()):'')+'<div class="actions">'+actions+'</div>');
  for(let box of [$('overlay'),$('modal')])box.querySelectorAll('button:not(#close)').forEach(b=>{let id=b.id;b.removeAttribute('id');b.onclick=()=>{
  $('modal').close();
  if(id==='next'&&(isRecall()||c.kind==='sounds'))offsets[next.id]=c.lessonPart-(db.scores[next.id]?.count||0);
@@ -980,8 +1133,9 @@ function library(){
  let rec=db.scores[c.id];return '<button class="lesson panel '+(c.id===current.id?'selected':'')+'" data-course="'+c.id+'"><div class="between"><span class="num">第 '+num(c.index+1)+' 课</span><small>'+(rec?'已练 '+rec.count+' 轮':c.id===current.id?'当前课程':'未练习')+'</small></div><strong>'+esc(c.title)+'</strong><span class="desc">'+esc(c.desc)+'</span></button>'
  };
  $('library').innerHTML='<div class="pagehead between"><h1>课程库</h1><div class="tabs">'+tabs(libMode)+'</div></div><div class="between"><span class="muted">已练习 '+arr.filter(c=>db.scores[c.id]?.count).length+' / '+arr.length+' 课 · 可任选课程</span>'+btn('add',icon('plus')+(['learn','keys'].includes(libMode)?'自选键位':'自定义素材'),true)+'</div>'+(libMode==='keys'?categories:[[libMode==='learn'?'单键连打、双键交替与组合训练':libMode==='en'?'英文单词与短文':'拼音与汉字输入',0,arr.length]]).map(([name,a,b])=>'<h2 class="section">'+name+'</h2><div class="cards">'+arr.slice(a,b).map(card).join('')+'</div>').join('');
+ $('library').querySelector('.pagehead').insertAdjacentHTML('afterend','<div id="sprints"><button data-course="en10">英文测速 · 60 秒</button><button data-course="zh12">中文测速 · 60 秒</button></div>');
  if(libMode==='en'||libMode==='zh'){
- const suggestions=libMode==='en'?['en6','en0','en2','en4']:['zh6','zh7','zh8','zh4'];
+ const suggestions=libMode==='en'?['en6','en7','en2','en4']:['zh6','zh7','zh8','zh4'];
  const path=document.createElement('div');path.className='shortcut';
  path.innerHTML=suggestions.map((id,i)=>'<button data-course="'+id+'">'+(i+1)+' · '+lookup(id).title+'</button>').join('');
  $('library').querySelector('.section').before(path)
@@ -994,15 +1148,16 @@ function stats(){
  let recent=db.history.slice(0,20).map(x=>'<tr><td>'+x.day.slice(5)+'</td><td>'+esc(x.title)+(x.virtual?'（含认位）':'')+'</td><td>'+fmt(x.sec)+'</td><td>'+(x.rate===null?'—':x.rate+'%')+'</td><td>'+(x.rate===null?'—':x.speed+' '+x.unit)+'</td></tr>').join('');
  $('stats').innerHTML='<div class="pagehead between"><h1>学习记录</h1>'+btn('openPlan','今日安排',true)+'</div><div class="panel summary">'+stat('累计用时',minutes(total)+' 分钟')+stat('完成轮次',db.rounds)+stat('已练课程',Object.values(db.scores).filter(x=>x.count).length+' / '+catalog.length)+stat('实体键覆盖',ready.length+' / '+all.length)+'</div><div class="panel bodybox"><h3>近 7 天练习时长</h3><div class="week">'+days.map(d=>'<div><small>'+fmt(db.daily[d]||0)+'</small><i style="height:'+Math.max(3,100*(db.daily[d]||0)/max)+'px"></i><small>'+(today()===d?'今天':d.slice(5))+'</small></div>').join('')+'</div></div><div class="panel bodybox"><div class="between"><h3>全键盘覆盖</h3>'+btn('pickmore','自选键位')+'</div><p class="desc">以正确完成的目标键为准，输入法选词不计入实体键。已实按 '+ready.length+' 键，仅屏幕认位 '+only.length+' 键，尚未练习 '+missing.length+' 键。</p><div style="container-type:inline-size" id="map">'+keyboard(true,false)+'</div><p class="desc">绿色为已实按，浅紫色为仅认位，白色为未练习。</p></div><div class="panel bodybox"><h3>最近练习</h3>'+(recent?'<table class="history"><tr><th>日期</th><th>课程</th><th>用时</th><th>正确率</th><th>速度</th></tr>'+recent+'</table>':'<p class="desc">完成第一轮练习后，成绩会显示在这里。</p>')+'</div><p class="desc">'+(saved?'记录保存在当前浏览器本地。移动网页文件、更换浏览器或清除数据可能导致记录无法读取。':'浏览器不允许本地保存，关闭页面后记录可能丢失。')+'</p>';
  $('map').querySelectorAll('.key').forEach(b=>{let c=b.dataset.code;b.disabled=true;if(db.hits[c])b.classList.add('c3');else if(db.seen[c])b.classList.add('c7')});
- $('pickmore').onclick=pickKeys;$('openPlan').onclick=dailyPlan
+ insights();$('pickmore').onclick=pickKeys;$('openPlan').onclick=dailyPlan
 }
 
 function settings(){
  const options=(values,selected,suffix)=>values.map(v=>'<option value="'+v+'" '+(v===selected?'selected':'')+'>'+v+suffix+'</option>').join('');
- let toggles=[['lock','错后重按','打错后停在当前格，按对再前进'],['noBack','禁止回撤','关闭后可按退格键回到上一格，实体键认位除外']].map(([k,label,desc])=>'<div class="between setting"><div>'+label+'<br><small>'+desc+'</small></div><button class="toggle" id="'+k+'" role="switch" aria-label="'+label+'" aria-checked="'+db.pref[k]+'"><i></i></button></div>').join('');
- dialog('练习设置','<label class="between setting">每日目标<select id="goal">'+options([5,10,15,20,30,45,60],db.pref.goal,' 分钟')+'</select></label><div class="between setting">按键音效<button role="switch" aria-label="按键音效" aria-checked="'+db.pref.sound+'" id="sound" class="toggle"><i></i></button></div><h3 style="margin-top:16px">键位练习</h3>'+toggles+'<label class="setting between">每轮限时<select id="limit"><option value="0">不限时</option>'+options([1,2,3,5,10,15,30],db.pref.limit,' 分钟')+'</select></label><p>限时从新一轮开始生效。独立测试固定为按错前进，禁止回撤。</p><p>渐隐提示会先显示手型，再只标亮目标键。混合练习时，停顿 1.6 秒或按错才给提示。需要持续演示时请选择「始终提示」。</p><p>建议把每天的目标分开完成。连续练习约 5 分钟后，轮末会提醒休息。离开页面或空闲 45 秒会自动暂停。</p><p>键位以美式 104 键为准。Fn 和厂商专用键通常无法由网页读取。系统快捷键可能触发实际操作，请用屏幕键帽认位。</p><p>键位训练显示每分钟完成的目标数（KPM），英文按每 5 个字符计 1 词（WPM）。中文按上屏字符计速。</p><div class="actions">'+btn('ok','完成',true)+'</div>');
+ let toggles=[['smart','自适应组合','字母课中按累计表现增加两行混合练习，下一轮生效'],['cursor','平滑光标','跟随目标移动，遵循系统减弱动态效果设置'],['quiet','沉浸输入','打字时淡化菜单，停顿后恢复'],['lock','错后重按','打错后停在当前格，按对再前进'],['noBack','禁止回撤','关闭后可按退格键回到上一格，实体键认位除外']].map(([k,label,desc])=>'<div class="between setting"><div>'+label+'<br><small>'+desc+'</small></div><button class="toggle" id="'+k+'" role="switch" aria-label="'+label+'" aria-checked="'+db.pref[k]+'"><i></i></button></div>').join('');
+ dialog('练习设置','<label class="between setting">练习配色<select id="palette"><option value="mint">薄荷绿</option><option value="blue">海洋蓝</option><option value="paper">暖纸棕</option></select></label><label class="between setting">每日目标<select id="goal">'+options([5,10,15,20,30,45,60],db.pref.goal,' 分钟')+'</select></label><div class="between setting">按键音效<button role="switch" aria-label="按键音效" aria-checked="'+db.pref.sound+'" id="sound" class="toggle"><i></i></button></div><h3 style="margin-top:16px">键位练习</h3>'+toggles+'<label class="setting between">每轮限时<select id="limit"><option value="0">不限时</option>'+options([1,2,3,5,10,15,30],db.pref.limit,' 分钟')+'</select></label><p>限时从新一轮开始生效。独立测试固定为按错前进，禁止回撤。</p><p>渐隐提示会先显示手型，再只标亮目标键。混合练习时，停顿 1.6 秒或按错才给提示。需要持续演示时请选择「始终提示」。</p><p>普通英文及字母课按 Esc 可暂停或继续。建议把每天的目标分开完成。连续练习约 5 分钟后，轮末会提醒休息。离开页面会自动暂停，普通练习空闲 45 秒也会暂停。</p><p>键位以美式 104 键为准。Fn 和厂商专用键通常无法由网页读取。系统快捷键可能触发实际操作，请用屏幕键帽认位。</p><p>键位训练显示每分钟完成的目标数（KPM），英文按每 5 个字符计 1 词（WPM）。中文按上屏字符计速。</p><div class="actions">'+btn('ok','完成',true)+'</div>');
+ $('palette').value=db.pref.theme;$('palette').onchange=()=>{db.pref.theme=$('palette').value;theme();save();followCaret()};
  $('sound').onclick=()=>{db.pref.sound=!db.pref.sound;$('sound').setAttribute('aria-checked',db.pref.sound);tone(true);save()};
- for(let id of ['lock','noBack'])$(id).onclick=()=>{db.pref[id]=!db.pref[id];$(id).setAttribute('aria-checked',db.pref[id]);save()};
+ for(let id of ['smart','cursor','quiet','lock','noBack'])$(id).onclick=()=>{db.pref[id]=!db.pref[id];$(id).setAttribute('aria-checked',db.pref[id]);theme();followCaret();save()};
  for(let id of ['goal','limit'])$(id).onchange=()=>{db.pref[id]=+$(id).value;if(id==='limit'&&guided()&&!pos&&!elapsed){deadline=db.pref.limit*60;metrics()}daily();save()};
  $('ok').onclick=()=>$('modal').close()
 }
@@ -1019,10 +1174,10 @@ document.addEventListener('click',e=>{
 $('pause').onclick=()=>{if(!lastTick)lastTick=performance.now();pause()};
 $('restart').onclick=()=>start(current,true);
 $('focus').onclick=()=>{setFocus(!document.body.classList.contains('focus'));focusInput()};
-$('layout').onchange=()=>{layout=db.pref.layout=$('layout').value;drawBoard();save();focusInput();if(!bad)defaultHint()};
+$('layout').onchange=()=>{layout=db.pref.layout=$('layout').value;drawBoard();save();focusInput();if(!bad)defaultHint();followCaret()};
 $('assist').onchange=()=>{db.pref.hint=$('assist').value!=='off';db.pref.fade=$('assist').value==='fade';revealed=false;drawBoard();render();save();focusInput()};
 window.addEventListener('resize',()=>{splitLines();render()});
 window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',()=>{keepProgress();save()});
-daily();start(lookup(db.current)||catalog[0]);
+theme();daily();start(lookup(db.current)||catalog[0]);
 </script></html>
